@@ -1,6 +1,7 @@
 import time
 import sys
 import re
+import datetime
 
 from mitmproxy.net.http import request
 from mitmproxy.net.http import response
@@ -357,26 +358,46 @@ def _read_chunked(rfile, limit=sys.maxsize):
         rfile: the input file
         limit: A positive integer
     """
+    fake_chunks = None
+    if hasattr(rfile, 'fake_chunks'):
+        fake_chunks = rfile.fake_chunks
     total = 0
-    while True:
-        line = rfile.readline(128)
-        if line == b"":
-            raise exceptions.HttpException("Connection closed prematurely")
-        if line != b"\r\n" and line != b"\n":
-            try:
-                length = int(line, 16)
-            except ValueError:
-                raise exceptions.HttpSyntaxException("Invalid chunked encoding length: {}".format(line))
-            total += length
+    if fake_chunks:
+        remaining = fake_chunks
+        while remaining > 0:
+            read_size = min(8192, fake_chunks - total)
+            data = rfile.read(read_size)
+            actual_read_size = len(data)
+            total += actual_read_size
+            remaining -= actual_read_size
             if total > limit:
                 raise exceptions.HttpException(
                     "HTTP Body too large. Limit is {}, "
                     "chunked content longer than {}".format(limit, total)
                 )
-            chunk = rfile.read(length)
-            suffix = rfile.readline(5)
-            if suffix != b"\r\n":
-                raise exceptions.HttpSyntaxException("Malformed chunked body")
-            if length == 0:
-                return
-            yield chunk
+            yield data
+
+    else:
+        while True:
+            line = rfile.readline(128)
+            if line == b"":
+                raise exceptions.HttpException("Connection closed prematurely")
+            if line != b"\r\n" and line != b"\n":
+                try:
+                    length = int(line, 16)
+                except ValueError:
+                    raise exceptions.HttpSyntaxException("Invalid chunked encoding length: {}".format(line))
+
+                total += length
+                if total > limit:
+                    raise exceptions.HttpException(
+                        "HTTP Body too large. Limit is {}, "
+                        "chunked content longer than {}".format(limit, total)
+                    )
+                chunk = rfile.read(length)
+                suffix = rfile.readline(5)
+                if suffix != b"\r\n":
+                    raise exceptions.HttpSyntaxException("Malformed chunked body")
+                if length == 0:
+                    return
+                yield chunk
