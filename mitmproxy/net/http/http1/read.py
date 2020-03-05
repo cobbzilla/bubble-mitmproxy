@@ -11,6 +11,10 @@ from mitmproxy.net import check
 from mitmproxy import exceptions
 
 
+def bubble_log(message):
+    print(str(datetime.datetime.time(datetime.datetime.now()))+': ' + message, file=sys.stderr)
+
+
 def get_header_tokens(headers, key):
     """
         Retrieve all tokens for a header key. A number of different headers
@@ -358,23 +362,29 @@ def _read_chunked(rfile, limit=sys.maxsize):
         rfile: the input file
         limit: A positive integer
     """
+    # bubble_log('_read_chunked: rfile is a '+str(type(rfile))+' with id='+str(id(rfile))+' and vars='+str(vars(rfile)))
     fake_chunks = None
     if hasattr(rfile, 'fake_chunks'):
+        # bubble_log('_read_chunked: id(rfile)='+str(id(rfile))+' rfile.fake_chunks = '+str(rfile.fake_chunks))
         fake_chunks = rfile.fake_chunks
     total = 0
     if fake_chunks:
         remaining = fake_chunks
         while remaining > 0:
             read_size = min(8192, fake_chunks - total)
+            # bubble_log('_read_chunked: starting read of '+str(read_size)+' with remaining='+str(remaining))
             data = rfile.read(read_size)
             actual_read_size = len(data)
+            # bubble_log('_read_chunked: completed read, len=' + str(actual_read_size))
             total += actual_read_size
             remaining -= actual_read_size
+            # bubble_log('_read_chunked: remaining=' + str(remaining))
             if total > limit:
                 raise exceptions.HttpException(
                     "HTTP Body too large. Limit is {}, "
                     "chunked content longer than {}".format(limit, total)
                 )
+            # bubble_log('returning fake chunk, length=' + str(actual_read_size))
             yield data
 
     else:
