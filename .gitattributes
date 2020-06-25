@@ -3,3 +3,5 @@ web/src/js/filt/filt.js -diff
 *.bin binary
 docs export-ignore
 test export-ignore
+examples export-ignore
+web export-ignore
