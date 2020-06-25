@@ -6,6 +6,8 @@ from mitmproxy.net import tls
 
 CONF_DIR = "~/.mitmproxy"
 CONF_BASENAME = "mitmproxy"
+CONF_CERT_ORGANIZATION = "mitmproxy"
+CONF_CERT_CN = "mitmproxy"
 LISTEN_PORT = 8080
 CONTENT_VIEW_LINES_CUTOFF = 512
 KEY_SIZE = 2048

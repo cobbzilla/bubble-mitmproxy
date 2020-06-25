@@ -189,10 +189,10 @@ class CertStore:
             return dh
 
     @classmethod
-    def from_store(cls, path, basename, key_size):
+    def from_store(cls, path, basename, key_size, organization=None, cn=None):
         ca_path = os.path.join(path, basename + "-ca.pem")
         if not os.path.exists(ca_path):
-            key, ca = cls.create_store(path, basename, key_size)
+            key, ca = cls.create_store(path, basename, key_size, organization, cn)
         else:
             with open(ca_path, "rb") as f:
                 raw = f.read()

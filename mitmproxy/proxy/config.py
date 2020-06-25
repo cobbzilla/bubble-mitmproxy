@@ -65,7 +65,9 @@ class ProxyConfig:
         self.certstore = certs.CertStore.from_store(
             certstore_path,
             moptions.CONF_BASENAME,
-            key_size
+            key_size,
+            moptions.CONF_CERT_ORGANIZATION,
+            moptions.CONF_CERT_CN
         )
 
         for c in options.certs:
