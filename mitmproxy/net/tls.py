@@ -4,6 +4,8 @@
 import binascii
 import io
 import os
+import redis
+import socket
 import struct
 import threading
 import typing
@@ -56,6 +58,22 @@ METHOD_NAMES = {
     SSL.TLSv1_1_METHOD: "TLSv1.1",
     SSL.TLSv1_2_METHOD: "TLSv1.2",
 }
+
+
+REDIS_DNS_PREFIX = 'bubble_dns_'
+REDIS = redis.Redis(host='127.0.0.1', port=6379, db=0)
+
+
+def fqdns_for_addr(addr):
+    prefix = REDIS_DNS_PREFIX + addr
+    keys = REDIS.keys(prefix + '_*')
+    if keys is None or len(keys) == 0:
+        return None
+    fqdns = []
+    for k in keys:
+        fqdn = k.decode()[len(prefix)+1:]
+        fqdns.append(fqdn)
+    return fqdns
 
 
 def client_arguments_from_options(options: "mitmproxy.options.Options") -> dict:
@@ -247,22 +265,45 @@ def create_client_context(
                 if cert.cn:
                     crt["subject"] = [[["commonName", cert.cn.decode("ascii", "strict")]]]
                 if sni:
-                    # SNI hostnames allow support of IDN by using ASCII-Compatible Encoding
-                    # Conversion algorithm is in RFC 3490 which is implemented by idna codec
-                    # https://docs.python.org/3/library/codecs.html#text-encodings
-                    # https://tools.ietf.org/html/rfc6066#section-3
-                    # https://tools.ietf.org/html/rfc4985#section-3
-                    hostname = sni.encode("idna").decode("ascii")
+                    try:
+                        socket.inet_aton(sni)
+                        fqdns = fqdns_for_addr(sni)
+                        if fqdns and len(fqdns) == 1:
+                            hostname = fqdns[0]
+                        else:
+                            hostname = "no-hostname"
+                    except socket.error:
+                        # SNI hostnames allow support of IDN by using ASCII-Compatible Encoding
+                        # Conversion algorithm is in RFC 3490 which is implemented by idna codec
+                        # https://docs.python.org/3/library/codecs.html#text-encodings
+                        # https://tools.ietf.org/html/rfc6066#section-3
+                        # https://tools.ietf.org/html/rfc4985#section-3
+                        hostname = sni.encode("idna").decode("ascii")
                 else:
-                    hostname = "no-hostname"
+                    if address:
+                        fqdns = fqdns_for_addr(address)
+                        if fqdns and len(fqdns) == 1:
+                            hostname = fqdns[0]
+                        else:
+                            hostname = "no-hostname"
+                    else:
+                        hostname = "no-hostname"
                 match_hostname(crt, hostname)
             except (ValueError, CertificateError) as e:
-                conn.cert_error = exceptions.InvalidCertificateException(
-                    "Certificate verification error for {}: {}".format(
-                        sni or repr(address),
-                        str(e)
+                if sni:
+                    conn.cert_error = exceptions.InvalidCertificateException(
+                        "Certificate verification error for SNI={}: {}".format(
+                            sni,
+                            str(e)
+                        )
                     )
-                )
+                else:
+                    conn.cert_error = exceptions.InvalidCertificateException(
+                        "Certificate verification error for address={}: {}".format(
+                            repr(address),
+                            str(e)
+                        )
+                    )
                 is_cert_verified = False
         elif is_cert_verified:
             pass
