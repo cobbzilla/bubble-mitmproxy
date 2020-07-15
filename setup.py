@@ -73,6 +73,7 @@ setup(
         "hyperframe>=5.1.0,<6",
         "kaitaistruct>=0.7,<0.9",
         "ldap3>=2.6.1,<2.7",
+        "netaddr>=0.8.0",
         "passlib>=1.6.5, <1.8",
         "protobuf>=3.6.0, <3.11",
         "pyasn1>=0.3.1,<0.5",
