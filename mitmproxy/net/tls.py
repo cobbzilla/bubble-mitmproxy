@@ -193,7 +193,7 @@ def _create_ssl_context(
         context.set_options(options)
 
     # Verify Options (NONE/PEER and trusted CAs)
-    if verify is not None:
+    if False and verify is not None:
         context.set_verify(verify, verify_callback)
         if ca_path is None and ca_pemfile is None:
             ca_pemfile = certifi.where()
