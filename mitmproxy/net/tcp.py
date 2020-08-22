@@ -23,6 +23,9 @@ socket_fileobject = socket.SocketIO
 # Python 3.6 for Windows is missing a constant
 IPPROTO_IPV6 = getattr(socket, "IPPROTO_IPV6", 41)
 
+# Used in TcpClient.create_connection to sort addr_info by AddressFamily
+# Pv4 addresses come before IPv6 but otherwise leaves ordering unchanged
+SORT_SOCK_ADDR_BY_AF = lambda addr: addr[0]
 
 class _FileLike:
     BLOCKSIZE = 1024 * 32
@@ -417,7 +420,11 @@ class TCPClient(_Connection):
         # https://github.com/python/cpython/blob/3cc5817cfaf5663645f4ee447eaed603d2ad290a/Lib/socket.py
 
         err = None
-        for res in socket.getaddrinfo(self.address[0], self.address[1], 0, socket.SOCK_STREAM):
+
+        # Prefer IPv4: sort addr_info by AddressFamily, AF_INET before AF_INET6
+        addr_info = socket.getaddrinfo(self.address[0], self.address[1], 0, socket.SOCK_STREAM)
+        addr_info.sort(key=SORT_SOCK_ADDR_BY_AF)
+        for res in addr_info:
             af, socktype, proto, canonname, sa = res
             sock = None
             try:
