@@ -1,6 +1,9 @@
 import textwrap
 
 import h2.exceptions
+import datetime
+import sys
+import ipaddress
 import time
 import enum
 
@@ -11,6 +14,18 @@ from mitmproxy import flow
 from mitmproxy.proxy.protocol import base
 from mitmproxy.proxy.protocol.websocket import WebSocketLayer
 from mitmproxy.net import websockets
+
+
+def bubble_log(message):
+    print(str(datetime.datetime.time(datetime.datetime.now()))+': ' + message, file=sys.stderr)
+
+
+def is_ip(val):
+    try:
+        ipaddress.ip_address(val)
+        return True
+    except ValueError:
+        return False
 
 
 class _HttpTransmissionLayer(base.Layer):
@@ -486,13 +501,18 @@ class HttpLayer(base.Layer):
 
     def establish_server_connection(self, host: str, port: int, scheme: str):
         tls = (scheme == "https")
-
         if self.mode is HTTPMode.regular or self.mode is HTTPMode.transparent:
             # If there's an existing connection that doesn't match our expectations, kill it.
             address = (host, port)
             if address != self.server_conn.address or tls != self.server_tls:
-                self.set_server(address)
-                self.set_server_tls(tls, address[0])
+                # If address[0] is an IP and self.server_conn.address[0] is not, use self.server_conn.address[0]
+                if is_ip(address[0]) and not is_ip(self.server_conn.address[0]):
+                    self.set_server(self.server_conn.address)
+                    self.set_server_tls(tls, self.server_conn.address[0])
+                else:
+                    self.set_server(address)
+                    self.set_server_tls(tls, address[0])
+
             # Establish connection is necessary.
             if not self.server_conn.connected():
                 self.connect()
