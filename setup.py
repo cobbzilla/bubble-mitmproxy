@@ -69,10 +69,13 @@ setup(
         "cryptography>=2.9,<3.0",
         "flask>=1.1.1,<1.2",
         "h2>=3.2.0,<4",
+        "h11<0.10,>=0.8",        # force version that works with httpx
+        "httpx>=0.14.3,<0.15.0"  # httpx recommends staying on 0.14.x until 1.0 API is released & stabilized
         "hyperframe>=5.1.0,<6",
         "kaitaistruct>=0.7,<0.9",
         "ldap3>=2.6.1,<2.8",
         "netaddr>=0.8.0",
+        "nest-asyncio>=1.4.0",
         "passlib>=1.6.5, <1.8",
         "protobuf>=3.6.0, <3.12",
         "pyasn1>=0.3.1,<0.5",

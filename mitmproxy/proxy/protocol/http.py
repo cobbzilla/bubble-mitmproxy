@@ -1,8 +1,6 @@
 import textwrap
 
 import h2.exceptions
-import datetime
-import sys
 import ipaddress
 import time
 import enum
@@ -12,12 +10,10 @@ from mitmproxy import exceptions
 from mitmproxy import http
 from mitmproxy import flow
 from mitmproxy.proxy.protocol import base
+from mitmproxy.proxy.protocol.request_capture import RequestCapture
 from mitmproxy.proxy.protocol.websocket import WebSocketLayer
 from mitmproxy.net import websockets
 
-
-def bubble_log(message):
-    print(str(datetime.datetime.time(datetime.datetime.now()))+': ' + message, file=sys.stderr)
 
 
 def is_ip(val):
@@ -294,7 +290,10 @@ class HttpLayer(base.Layer):
                 request.headers.pop("expect")
 
             if f.request.stream:
-                f.request.data.content = None
+                if isinstance(f.request.stream, RequestCapture):
+                    f.request.stream.capture(self.read_request_body(request))
+                else:
+                    f.request.data.content = None
             else:
                 f.request.data.content = b"".join(self.read_request_body(request))
             request.timestamp_end = time.time()

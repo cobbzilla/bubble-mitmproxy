@@ -1,5 +1,6 @@
 from mitmproxy import http
 from mitmproxy.proxy.protocol import http as httpbase
+from mitmproxy.proxy.protocol.async_stream_body import AsyncStreamBody
 from mitmproxy.net.http import http1
 from mitmproxy.utils import human
 
@@ -55,9 +56,28 @@ class Http1Layer(httpbase._HttpTransmissionLayer):
         self.client_conn.wfile.flush()
 
     def send_response_body(self, response, chunks):
-        for chunk in http1.assemble_body(response.headers, chunks):
-            self.client_conn.wfile.write(chunk)
-            self.client_conn.wfile.flush()
+        if isinstance(response.stream, AsyncStreamBody):
+            async_body = response.stream
+            async_body.loop.run_until_complete(self.assemble_body_async(response.headers, async_body))
+        else:
+            for chunk in http1.assemble_body(response.headers, chunks):
+                self.client_conn.wfile.write(chunk)
+                self.client_conn.wfile.flush()
+
+    async def assemble_body_async(self, headers, async_body):
+        async with async_body.owner:
+            if "chunked" in headers.get("transfer-encoding", "").lower():
+                async for chunk in async_body.chunks:
+                    if chunk:
+                        self.client_conn.wfile.write(b"%x\r\n%s\r\n" % (len(chunk), chunk))
+                        self.client_conn.wfile.flush()
+                self.client_conn.wfile.write(b"0\r\n\r\n")
+                self.client_conn.wfile.flush()
+            else:
+                async for chunk in async_body.chunks:
+                    self.client_conn.wfile.write(chunk)
+                    self.client_conn.wfile.flush()
+        async_body.cleanup()
 
     def check_close_connection(self, flow):
         request_close = http1.connection_close(
