@@ -59,22 +59,6 @@ METHOD_NAMES = {
 }
 
 
-REDIS_DNS_PREFIX = 'bubble_dns_'
-REDIS = redis.Redis(host='127.0.0.1', port=6379, db=0)
-
-
-def fqdns_for_addr(addr):
-    prefix = REDIS_DNS_PREFIX + addr
-    keys = REDIS.keys(prefix + '_*')
-    if keys is None or len(keys) == 0:
-        return None
-    fqdns = []
-    for k in keys:
-        fqdn = k.decode()[len(prefix)+1:]
-        fqdns.append(fqdn)
-    return fqdns
-
-
 def client_arguments_from_options(options: "mitmproxy.options.Options") -> dict:
 
     if options.ssl_insecure:
@@ -262,11 +246,7 @@ def create_client_context(
     """
 
     if sni is None and verify != SSL.VERIFY_NONE:
-        fqdns = fqdns_for_addr(sni)
-        if fqdns and len(fqdns) == 1:
-            sni = fqdns[0]
-        else:
-            raise exceptions.TlsException("Cannot validate certificate hostname without SNI")
+        raise exceptions.TlsException("Cannot validate certificate hostname without SNI")
 
     def verify_callback(
             conn: SSL.Connection,
