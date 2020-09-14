@@ -55,9 +55,8 @@ class Response(message.Message):
 
     def __repr__(self):
         if self.raw_content:
-            details = "{}, {}".format(
-                self.headers.get("content-type", "unknown content type"),
-                human.pretty_size(len(self.raw_content))
+            details = "{}".format(
+                self.headers.get("content-type", "unknown content type")
             )
         else:
             details = "no content"
