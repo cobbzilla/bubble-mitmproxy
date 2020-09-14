@@ -46,8 +46,11 @@ class StreamBodies:
                 return
             if expected_size and not r.raw_content and not (0 <= expected_size <= self.max_size):
                 # r.stream may already be a callable, which we want to preserve.
-                r.stream = r.stream or True
-                ctx.log.info("Streaming {} {}".format("response from" if not is_request else "request to", f.request.host))
+                if hasattr(r, 'force_no_stream') and r.force_no_stream:
+                    r.stream = False
+                else:
+                    r.stream = r.stream or True
+                    ctx.log.info("Streaming {} {}".format("response from" if not is_request else "request to", f.request.host))
 
     def requestheaders(self, f):
         self.run(f, True)
