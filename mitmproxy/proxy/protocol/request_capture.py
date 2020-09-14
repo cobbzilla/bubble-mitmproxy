@@ -4,4 +4,4 @@ class RequestCapture:
         pass
 
     def capture(self, chunks):
-        raise NotImplementedError('subclass must override capture_chunks')
+        raise NotImplementedError('subclass must override capture method')
