@@ -1,6 +1,9 @@
 #!/bin/bash
 
-BUBBLE_VERSION=1.1.3
+if [[ -z ${BUILD_NUMBER} ]] ; then
+  BUILD_NUMBER="dev"
+fi
+BUBBLE_VERSION=1.1.4.${BUILD_NUMBER}
 
 if [[ -z "${BUBBLE_DIST_HOME}" ]] ; then
   BUBBLE_DIST_HOME=${1:?no BUBBLE_DIST_HOME provided}
