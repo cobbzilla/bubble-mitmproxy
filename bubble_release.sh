@@ -6,7 +6,7 @@ if [[ -z "${BUBBLE_DIST_HOME}" ]] ; then
   BUBBLE_DIST_HOME=${1:?no BUBBLE_DIST_HOME provided}
 fi
 
-MITM_DIST="${BUBBLE_DIST_HOME}/releases/${BUBBLE_VERSION}/mitmproxy/mitmproxy.zip"
+MITM_DIST="${BUBBLE_DIST_HOME}/releases/mitmproxy/${BUBBLE_VERSION}/mitmproxy.zip"
 MITM_DIST_DIR="$(dirname ${MITM_DIST})"
 if [[ ! -d "${MITM_DIST_DIR}" ]] ; then
   mkdir -p ${MITM_DIST_DIR}
