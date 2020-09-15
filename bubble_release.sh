@@ -41,6 +41,6 @@ cd ${MITM_DIR} && \
   cat ${MITM_DIST} | sha256sum | cut -f1 -d' ' | tr -d '\n' > "${MITM_DIST}.sha256"
 
 if [[ ${IS_DEV} -eq 0 ]] ; then
-  cd ${MITM_DIST_TOP} && ln -sf ${BUBBLE_VERSION} latest
+  cd ${MITM_DIST_TOP} && rm latest && ln -sf ${BUBBLE_VERSION} latest
   echo "${BUBBLE_VERSION}" > latest.txt
 fi
