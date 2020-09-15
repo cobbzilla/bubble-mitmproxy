@@ -15,7 +15,9 @@ fi
 MITM_DIR="$(cd "$(dirname "${0}")" && pwd)"
 MITM="$(basename "${MITM_DIR}")"
 
-git checkout --track remotes/origin/bubble
+if [[ $(whoami) == "jenkins" ]] ; then
+  git checkout --track remotes/origin/bubble
+fi
 cd ${MITM_DIR} && \
   git archive --format=zip -o ${MITM_DIST} bubble && \
   cat ${MITM_DIST} | sha256sum | cut -f1 -d' ' | tr -d '\n' > "${MITM_DIST}.sha256"
