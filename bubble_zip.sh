@@ -15,9 +15,14 @@ fi
 MITM_DIR="$(cd "$(dirname "${0}")" && pwd)"
 MITM="$(basename "${MITM_DIR}")"
 
+# exclude timestamps/etc from zip consideration, ensures zip file is the same in dev and jenkins
+git config zip.command "zip -X"
+
 if [[ $(whoami) == "jenkins" ]] ; then
+  # jenkins normally checks out a detached branch -- checkout named branch here
   git checkout --track remotes/origin/bubble
 fi
+
 cd ${MITM_DIR} && \
   git archive --format=zip -o ${MITM_DIST} bubble && \
   cat ${MITM_DIST} | sha256sum | cut -f1 -d' ' | tr -d '\n' > "${MITM_DIST}.sha256"
