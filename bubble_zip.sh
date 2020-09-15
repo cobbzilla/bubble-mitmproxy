@@ -15,6 +15,9 @@ fi
 MITM_DIR="$(cd "$(dirname "${0}")" && pwd)"
 MITM="$(basename "${MITM_DIR}")"
 
+# exclude timestamps/etc and dir entries from zip consideration, ensures zip file is the same in dev and jenkins
+git config zip.command "zip -X -D"
+
 if [[ $(whoami) == "jenkins" ]] ; then
   # jenkins normally checks out a detached branch -- checkout named branch here
   git checkout --track remotes/origin/bubble
