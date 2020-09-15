@@ -1,9 +1,16 @@
 #!/bin/bash
 
+BUBBLE_VERSION=1.1.3
+
 if [[ -z "${BUBBLE_DIST_HOME}" ]] ; then
   BUBBLE_DIST_HOME=${1:?no BUBBLE_DIST_HOME provided}
 fi
-MITM_DIST="${BUBBLE_DIST_HOME}/mitmproxy/mitmproxy.zip"
+
+MITM_DIST="${BUBBLE_DIST_HOME}/releases/${BUBBLE_VERSION}/mitmproxy/mitmproxy.zip"
+MITM_DIST_DIR="$(dirname ${MITM_DIST})"
+if [[ ! -d "${MITM_DIST_DIR}" ]] ; then
+  mkdir -p ${MITM_DIST_DIR}
+fi
 
 MITM_DIR="$(cd "$(dirname "${0}")" && pwd)"
 MITM="$(basename "${MITM_DIR}")"
