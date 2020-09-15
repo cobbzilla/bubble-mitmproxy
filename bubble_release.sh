@@ -42,4 +42,5 @@ cd ${MITM_DIR} && \
 
 if [[ ${IS_DEV} -eq 0 ]] ; then
   cd ${MITM_DIST_TOP} && ln -sf ${BUBBLE_VERSION} latest
+  echo "${BUBBLE_VERSION}" > latest.txt
 fi
