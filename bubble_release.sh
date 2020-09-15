@@ -1,7 +1,9 @@
 #!/bin/bash
 
+IS_DEV=0
 if [[ -z ${BUILD_NUMBER} ]] ; then
   BUILD_NUMBER="dev"
+  IS_DEV=1
 fi
 BUBBLE_VERSION=1.1.4.${BUILD_NUMBER}
 
@@ -9,7 +11,8 @@ if [[ -z "${BUBBLE_DIST_HOME}" ]] ; then
   BUBBLE_DIST_HOME=${1:?no BUBBLE_DIST_HOME provided}
 fi
 
-MITM_DIST="${BUBBLE_DIST_HOME}/releases/mitmproxy/${BUBBLE_VERSION}/mitmproxy.zip"
+MITM_DIST_TOP="${BUBBLE_DIST_HOME}/releases/mitmproxy"
+MITM_DIST="${MITM_DIST_TOP}/${BUBBLE_VERSION}/mitmproxy.zip"
 MITM_DIST_DIR="$(dirname ${MITM_DIST})"
 if [[ ! -d "${MITM_DIST_DIR}" ]] ; then
   mkdir -p ${MITM_DIST_DIR}
@@ -36,3 +39,7 @@ cd ${MITM_DIR} && \
   rm -f ${MITM_DIST} && \
   zip ${MITM_DIST} -D -X -r . && \
   cat ${MITM_DIST} | sha256sum | cut -f1 -d' ' | tr -d '\n' > "${MITM_DIST}.sha256"
+
+if [[ ${IS_DEV} -eq 0 ]] ; then
+  cd ${MITM_DIST_TOP} && ln -sf ${BUBBLE_VERSION} latest
+fi
