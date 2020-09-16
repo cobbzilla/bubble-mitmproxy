@@ -24,7 +24,6 @@ MITM="$(basename "${MITM_DIR}")"
 cd ${MITM_DIR} && \
   rm -rf build && mkdir build && \
   rsync -avzc mitmproxy \
-    --exclude="mitmproxy/contrib" \
     --exclude="mitmproxy/test" \
     --exclude="mitmproxy/addons/onboardingapp" \
     build/ && \
