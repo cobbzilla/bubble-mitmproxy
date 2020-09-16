@@ -25,7 +25,6 @@ cd ${MITM_DIR} && \
   rm -rf build && mkdir build && \
   rsync -avzc mitmproxy \
     --exclude="mitmproxy/test" \
-    --exclude="mitmproxy/addons/onboardingapp" \
     build/ && \
   cp -R pathod build && \
   cp -R dev* build && \
